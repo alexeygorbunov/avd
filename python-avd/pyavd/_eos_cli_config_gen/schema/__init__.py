@@ -12903,6 +12903,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                 "port_profile": {"type": str},
                 "validate_state": {"type": bool},
                 "validate_lldp": {"type": bool},
+                "transceiver": {"type": str},
+                "peer_transceiver": {"type": str},
+                "media": {"type": str},
+                "cable_path": {"type": str},
             }
             peer: str | None
             """Key only used for documentation or validation purposes."""
@@ -12978,6 +12982,14 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
             - `false`: Disables validation for
             the interface.
             """
+            transceiver: str | None
+            """Transceiver on the local interface."""
+            peer_transceiver: str | None
+            """Transceiver on the remote interface."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
 
             if TYPE_CHECKING:
 
@@ -12998,6 +13010,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                     port_profile: str | UndefinedType | None = Undefined,
                     validate_state: bool | UndefinedType | None = Undefined,
                     validate_lldp: bool | UndefinedType | None = Undefined,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
                 ) -> None:
                     """
                     Metadata.
@@ -13057,6 +13073,10 @@ class EosCliConfigGen(EosCliConfigGenRootModel):
                            validation. Use this for connected endpoints not managed by AVD.
                            - `false`: Disables validation for
                            the interface.
+                        transceiver: Transceiver on the local interface.
+                        peer_transceiver: Transceiver on the remote interface.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
 
                     """
 
