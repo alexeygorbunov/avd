@@ -10,7 +10,13 @@
     | [<samp>&lt;connected_endpoints_keys.key&gt;</samp>](## "<connected_endpoints_keys.key>") | List, items: Dictionary |  |  |  | List of endpoint connected to the fabric.<br>This should be applied to group_vars or host_vars where endpoints are connecting.<br>`connected_endpoints_keys.key` is one of the keys under "connected_endpoints_keys". |
     | [<samp>&nbsp;&nbsp;-&nbsp;name</samp>](## "<connected_endpoints_keys.key>.[].name") | String | Required, Unique |  |  | Endpoint name will be used in the switchport description. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;type</samp>](## "<connected_endpoints_keys.key>.[].type") | String |  |  |  | Type of endpoint.<br>This is used in descriptions and in documentation.<br>The default value is taken from `connected_endpoints_keys[].type`. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<connected_endpoints_keys.key>.[].rack") | String |  |  |  | Rack is used for documentation purposes only. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;site</samp>](## "<connected_endpoints_keys.key>.[].site") | String |  |  |  | Physical building or data center facility where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;location</samp>](## "<connected_endpoints_keys.key>.[].location") | String |  |  |  | Room, floor, data hall, or cage within the site where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;row</samp>](## "<connected_endpoints_keys.key>.[].row") | String |  |  |  | Row within the location where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<connected_endpoints_keys.key>.[].rack") | String |  |  |  | Rack within the row where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack_unit</samp>](## "<connected_endpoints_keys.key>.[].rack_unit") | String |  |  |  | Rack unit or range of rack units occupied by the endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;platform</samp>](## "<connected_endpoints_keys.key>.[].platform") | String |  |  |  | Hardware platform of the endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<connected_endpoints_keys.key>.[].serial_number") | String |  |  |  | Serial number of the endpoint. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;adapters</samp>](## "<connected_endpoints_keys.key>.[].adapters") | List, items: Dictionary |  |  |  | A list of adapters, group by adapters leveraging the same port-profile. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;switch_ports</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].switch_ports") | List, items: String | Required |  |  | List of switch interfaces.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<connected_endpoints_keys.key>.[].adapters.[].switch_ports.[]") | String |  |  |  | Switchport interface. |
@@ -215,7 +221,13 @@
     | [<samp>&lt;custom_connected_endpoints_keys.key&gt;</samp>](## "<custom_connected_endpoints_keys.key>") | List, items: Dictionary |  |  |  | List of endpoint connected to the fabric.<br>This should be applied to group_vars or host_vars where endpoints are connecting.<br>`connected_endpoints_keys.key` is one of the keys under "connected_endpoints_keys". |
     | [<samp>&nbsp;&nbsp;-&nbsp;name</samp>](## "<custom_connected_endpoints_keys.key>.[].name") | String | Required, Unique |  |  | Endpoint name will be used in the switchport description. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;type</samp>](## "<custom_connected_endpoints_keys.key>.[].type") | String |  |  |  | Type of endpoint.<br>This is used in descriptions and in documentation.<br>The default value is taken from `connected_endpoints_keys[].type`. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<custom_connected_endpoints_keys.key>.[].rack") | String |  |  |  | Rack is used for documentation purposes only. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;site</samp>](## "<custom_connected_endpoints_keys.key>.[].site") | String |  |  |  | Physical building or data center facility where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;location</samp>](## "<custom_connected_endpoints_keys.key>.[].location") | String |  |  |  | Room, floor, data hall, or cage within the site where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;row</samp>](## "<custom_connected_endpoints_keys.key>.[].row") | String |  |  |  | Row within the location where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "<custom_connected_endpoints_keys.key>.[].rack") | String |  |  |  | Rack within the row where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack_unit</samp>](## "<custom_connected_endpoints_keys.key>.[].rack_unit") | String |  |  |  | Rack unit or range of rack units occupied by the endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;platform</samp>](## "<custom_connected_endpoints_keys.key>.[].platform") | String |  |  |  | Hardware platform of the endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "<custom_connected_endpoints_keys.key>.[].serial_number") | String |  |  |  | Serial number of the endpoint. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;adapters</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters") | List, items: Dictionary |  |  |  | A list of adapters, group by adapters leveraging the same port-profile. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;switch_ports</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].switch_ports") | List, items: String | Required |  |  | List of switch interfaces.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "<custom_connected_endpoints_keys.key>.[].adapters.[].switch_ports.[]") | String |  |  |  | Switchport interface. |
@@ -420,7 +432,13 @@
     | [<samp>connected_endpoints</samp>](## "connected_endpoints") | List, items: Dictionary |  |  |  | List of endpoint connected to the fabric.<br>This should be applied to group_vars or host_vars where endpoints are connecting. |
     | [<samp>&nbsp;&nbsp;-&nbsp;name</samp>](## "connected_endpoints.[].name") | String | Required, Unique |  |  | Endpoint name will be used in the switchport description. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;type</samp>](## "connected_endpoints.[].type") | String |  |  |  | Type of endpoint.<br>This is used in descriptions and in documentation. |
-    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "connected_endpoints.[].rack") | String |  |  |  | Rack is used for documentation purposes only. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;site</samp>](## "connected_endpoints.[].site") | String |  |  |  | Physical building or data center facility where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;location</samp>](## "connected_endpoints.[].location") | String |  |  |  | Room, floor, data hall, or cage within the site where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;row</samp>](## "connected_endpoints.[].row") | String |  |  |  | Row within the location where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack</samp>](## "connected_endpoints.[].rack") | String |  |  |  | Rack within the row where the endpoint is located. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;rack_unit</samp>](## "connected_endpoints.[].rack_unit") | String |  |  |  | Rack unit or range of rack units occupied by the endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;platform</samp>](## "connected_endpoints.[].platform") | String |  |  |  | Hardware platform of the endpoint. |
+    | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;serial_number</samp>](## "connected_endpoints.[].serial_number") | String |  |  |  | Serial number of the endpoint. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;adapters</samp>](## "connected_endpoints.[].adapters") | List, items: Dictionary |  |  |  | A list of adapters, group by adapters leveraging the same port-profile. |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;switch_ports</samp>](## "connected_endpoints.[].adapters.[].switch_ports") | List, items: String | Required |  |  | List of switch interfaces.<br>The lists `endpoint_ports`, `switch_ports`, and `switches` must have the same length.<br> |
     | [<samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&lt;str&gt;</samp>](## "connected_endpoints.[].adapters.[].switch_ports.[]") | String |  |  |  | Switchport interface. |
@@ -639,8 +657,26 @@
         # The default value is taken from `connected_endpoints_keys[].type`.
         type: <str>
 
-        # Rack is used for documentation purposes only.
+        # Physical building or data center facility where the endpoint is located.
+        site: <str>
+
+        # Room, floor, data hall, or cage within the site where the endpoint is located.
+        location: <str>
+
+        # Row within the location where the endpoint is located.
+        row: <str>
+
+        # Rack within the row where the endpoint is located.
         rack: <str>
+
+        # Rack unit or range of rack units occupied by the endpoint.
+        rack_unit: <str>
+
+        # Hardware platform of the endpoint.
+        platform: <str>
+
+        # Serial number of the endpoint.
+        serial_number: <str>
 
         # A list of adapters, group by adapters leveraging the same port-profile.
         adapters:
@@ -1251,8 +1287,26 @@
         # The default value is taken from `connected_endpoints_keys[].type`.
         type: <str>
 
-        # Rack is used for documentation purposes only.
+        # Physical building or data center facility where the endpoint is located.
+        site: <str>
+
+        # Room, floor, data hall, or cage within the site where the endpoint is located.
+        location: <str>
+
+        # Row within the location where the endpoint is located.
+        row: <str>
+
+        # Rack within the row where the endpoint is located.
         rack: <str>
+
+        # Rack unit or range of rack units occupied by the endpoint.
+        rack_unit: <str>
+
+        # Hardware platform of the endpoint.
+        platform: <str>
+
+        # Serial number of the endpoint.
+        serial_number: <str>
 
         # A list of adapters, group by adapters leveraging the same port-profile.
         adapters:
@@ -1861,8 +1915,26 @@
         # This is used in descriptions and in documentation.
         type: <str>
 
-        # Rack is used for documentation purposes only.
+        # Physical building or data center facility where the endpoint is located.
+        site: <str>
+
+        # Room, floor, data hall, or cage within the site where the endpoint is located.
+        location: <str>
+
+        # Row within the location where the endpoint is located.
+        row: <str>
+
+        # Rack within the row where the endpoint is located.
         rack: <str>
+
+        # Rack unit or range of rack units occupied by the endpoint.
+        rack_unit: <str>
+
+        # Hardware platform of the endpoint.
+        platform: <str>
+
+        # Serial number of the endpoint.
+        serial_number: <str>
 
         # A list of adapters, group by adapters leveraging the same port-profile.
         adapters:
