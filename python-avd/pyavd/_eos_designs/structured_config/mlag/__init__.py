@@ -3,6 +3,8 @@
 # that can be found in the LICENSE file.
 from __future__ import annotations
 
+from typing import cast
+
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import StructuredConfigGenerator, structured_config_contributor
 from pyavd._utils.default import default
@@ -230,7 +232,11 @@ class AvdStructuredConfigMlag(StructuredConfigGenerator):
                     default(self.shared_utils.node_config.mlag_interfaces_speed, self.shared_utils.default_interfaces.mlag_interfaces_speed)
                 ),
             )
-            ethernet_interface.metadata._update(peer_interface=mlag_interface, peer=self.shared_utils.mlag_peer, peer_type="mlag_peer")
+            mlag_peer_interface = self.shared_utils.mlag_peer_interfaces[index]
+            if self.shared_utils.cv_topology_config.mlag_interfaces and (cv_topology := self.shared_utils.cv_topology) is not None:
+                # Use the topology neighbor since local and peer ports are sorted separately.
+                mlag_peer_interface = cast("str", cv_topology.interfaces[mlag_interface].neighbor_interface)
+            ethernet_interface.metadata._update(peer_interface=mlag_peer_interface, peer=self.shared_utils.mlag_peer, peer_type="mlag_peer")
             ethernet_interface.channel_group._update(id=self.shared_utils.mlag_port_channel_id, mode="active")
             if self.shared_utils.mlag and self.shared_utils.mlag_peer_facts.inband_ztp is True:
                 ethernet_interface.switchport._update(enabled=True, mode="access", access_vlan=self.shared_utils.mlag_peer_facts.inband_ztp_vlan)
