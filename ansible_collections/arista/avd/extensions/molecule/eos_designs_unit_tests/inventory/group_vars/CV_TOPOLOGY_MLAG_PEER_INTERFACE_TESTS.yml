@@ -1,0 +1,40 @@
+---
+type: "l2leaf"
+use_cv_topology: true
+
+cv_topology_levels:
+  - type: "l2leaf"
+    level: 1
+
+# Metadata follows the discovered neighbor on crossed links.
+# Descriptions retain the existing positional pairing.
+cv_topology:
+  - hostname: "cv-topology-mlag-peer-interface-tests-leaf1"
+    platform: "vEOS-lab"
+    interfaces:
+      - name: "Ethernet8"
+        neighbor: "cv-topology-mlag-peer-interface-tests-leaf2"
+        neighbor_interface: "Ethernet3"
+      - name: "Ethernet7"
+        neighbor: "cv-topology-mlag-peer-interface-tests-leaf2"
+        neighbor_interface: "Ethernet4"
+  - hostname: "cv-topology-mlag-peer-interface-tests-leaf2"
+    platform: "vEOS-lab"
+    interfaces:
+      - name: "Ethernet3"
+        neighbor: "cv-topology-mlag-peer-interface-tests-leaf1"
+        neighbor_interface: "Ethernet8"
+      - name: "Ethernet4"
+        neighbor: "cv-topology-mlag-peer-interface-tests-leaf1"
+        neighbor_interface: "Ethernet7"
+
+l2leaf:
+  defaults:
+    mlag_peer_ipv4_pool: "10.255.252.0/24"
+  node_groups:
+    - group: "CV_TOPOLOGY_MLAG_PEER_INTERFACE_TESTS"
+      nodes:
+        - name: "cv-topology-mlag-peer-interface-tests-leaf1"
+          id: 1
+        - name: "cv-topology-mlag-peer-interface-tests-leaf2"
+          id: 2
