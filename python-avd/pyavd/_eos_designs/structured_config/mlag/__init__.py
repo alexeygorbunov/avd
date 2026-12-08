@@ -7,6 +7,7 @@ from typing import cast
 
 from pyavd._eos_cli_config_gen.schema import EosCliConfigGen
 from pyavd._eos_designs.structured_config.structured_config_generator import StructuredConfigGenerator, structured_config_contributor
+from pyavd._errors import AristaAvdInvalidInputsError
 from pyavd._utils.default import default
 from pyavd._utils.format_string import AvdStringFormatter
 from pyavd._utils.password_utils.password import ospf_message_digest_encrypt
@@ -216,6 +217,11 @@ class AvdStructuredConfigMlag(StructuredConfigGenerator):
     @structured_config_contributor
     def ethernet_interfaces(self) -> None:
         """Set list of Ethernet Interfaces used for MLAG Peer Link."""
+        is_primary = self.shared_utils.mlag_role == "primary"
+        # mlag_interfaces_metadata resolved on the primary MLAG node
+        mlag_interfaces_metadata = (
+            self.shared_utils.switch_facts.mlag_interfaces_metadata if is_primary else self.shared_utils.mlag_peer_facts.mlag_interfaces_metadata
+        )
         for index, mlag_interface in enumerate(self.shared_utils.mlag_interfaces):
             ethernet_interface = EosCliConfigGen.EthernetInterfacesItem(
                 name=mlag_interface,
@@ -223,6 +229,8 @@ class AvdStructuredConfigMlag(StructuredConfigGenerator):
                     InterfaceDescriptionData(
                         shared_utils=self.shared_utils,
                         interface=mlag_interface,
+                        # TODO: Use the CloudVision neighbor interface for MLAG descriptions on crossed links.
+                        # Positional pairing can name the wrong remote port
                         peer_interface=self.shared_utils.mlag_peer_interfaces[index],
                         # The description class has @property methods for other mlag related facts.
                     ),
@@ -237,6 +245,31 @@ class AvdStructuredConfigMlag(StructuredConfigGenerator):
                 # Use the topology neighbor since local and peer ports are sorted separately.
                 mlag_peer_interface = cast("str", cv_topology.interfaces[mlag_interface].neighbor_interface)
             ethernet_interface.metadata._update(peer_interface=mlag_peer_interface, peer=self.shared_utils.mlag_peer, peer_type="mlag_peer")
+            # Identify port matching this link on the primary MLAG node
+            primary_interface = mlag_interface if is_primary else mlag_peer_interface
+            if (
+                mlag_interfaces_metadata
+                and not is_primary
+                # Identifier of the remote port name coming from topology data
+                and self.shared_utils.cv_topology_config.mlag_interfaces
+                # Discovered primary port is absent from the primary's resolved MLAG interfaces
+                and primary_interface not in self.shared_utils.mlag_peer_facts.mlag_interfaces
+            ):
+                msg = (
+                    f"'cv_topology' for MLAG interface '{mlag_interface}' on node '{self.shared_utils.hostname}' "
+                    f"references peer interface '{mlag_peer_interface}' on MLAG primary node '{self.shared_utils.mlag_peer}', "
+                    "but that interface is not in the primary node's resolved MLAG interfaces. "
+                    "Check the CloudVision topology data for both nodes."
+                )
+                raise AristaAvdInvalidInputsError(msg, host=self.shared_utils.hostname)
+            if primary_interface in mlag_interfaces_metadata:
+                mlag_metadata = mlag_interfaces_metadata[primary_interface]
+                ethernet_interface.metadata._update(
+                    transceiver=mlag_metadata.transceiver if is_primary else mlag_metadata.peer_transceiver,
+                    peer_transceiver=mlag_metadata.peer_transceiver if is_primary else mlag_metadata.transceiver,
+                    media=mlag_metadata.media,
+                    cable_path=mlag_metadata.cable_path,
+                )
             ethernet_interface.channel_group._update(id=self.shared_utils.mlag_port_channel_id, mode="active")
             if self.shared_utils.mlag and self.shared_utils.mlag_peer_facts.inband_ztp is True:
                 ethernet_interface.switchport._update(enabled=True, mode="access", access_vlan=self.shared_utils.mlag_peer_facts.inband_ztp_vlan)

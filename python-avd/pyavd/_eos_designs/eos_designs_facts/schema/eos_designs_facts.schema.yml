@@ -108,6 +108,13 @@ keys:
     type: list
     items:
       type: str
+  mlag_interfaces_metadata:
+    type: list
+    primary_key: name
+    description: Physical link metadata published by the MLAG primary node for both MLAG nodes.
+    items:
+      $ref: eos_designs#/$defs/node_type/keys/defaults/keys/mlag_interfaces_metadata/items
+      type: dict
   mlag_ip:
     type: str
   mlag_l3_ip:
