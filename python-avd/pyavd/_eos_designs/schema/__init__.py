@@ -3432,6 +3432,73 @@ class EosDesigns(EosDesignsRootModel):
         class AdaptersItem(AvdModel):
             """Subclass of AvdModel."""
 
+            class LinkMetadataRulesItem(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {
+                    "switch_pattern": {"type": str},
+                    "switch_port_pattern": {"type": str},
+                    "transceiver": {"type": str},
+                    "peer_transceiver": {"type": str},
+                    "media": {"type": str},
+                    "cable_path": {"type": str},
+                }
+                switch_pattern: str | None
+                """
+                Regular expression matching the full local switch hostname. If omitted, matches all switches
+                selected by this entry.
+                """
+                switch_port_pattern: str | None
+                """
+                Regular expression matching the full expanded local interface name. If omitted, matches all
+                interfaces selected by this entry.
+                """
+                transceiver: str | None
+                """Transceiver on the fabric switch."""
+                peer_transceiver: str | None
+                """Transceiver on the connected endpoint."""
+                media: str | None
+                """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                cable_path: str | None
+                """Identifier of the physical route between the two interfaces."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        switch_pattern: str | UndefinedType | None = Undefined,
+                        switch_port_pattern: str | UndefinedType | None = Undefined,
+                        transceiver: str | UndefinedType | None = Undefined,
+                        peer_transceiver: str | UndefinedType | None = Undefined,
+                        media: str | UndefinedType | None = Undefined,
+                        cable_path: str | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        LinkMetadataRulesItem.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            switch_pattern:
+                               Regular expression matching the full local switch hostname. If omitted, matches all switches
+                               selected by this entry.
+                            switch_port_pattern:
+                               Regular expression matching the full expanded local interface name. If omitted, matches all
+                               interfaces selected by this entry.
+                            transceiver: Transceiver on the fabric switch.
+                            peer_transceiver: Transceiver on the connected endpoint.
+                            media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                            cable_path: Identifier of the physical route between the two interfaces.
+
+                        """
+
+            class LinkMetadataRules(AvdList[LinkMetadataRulesItem]):
+                """Subclass of AvdList with `LinkMetadataRulesItem` items."""
+
+            LinkMetadataRules._item_type = LinkMetadataRulesItem
+
             class SwitchPorts(AvdList[str]):
                 """Subclass of AvdList with `str` items."""
 
@@ -4049,6 +4116,43 @@ class EosDesigns(EosDesignsRootModel):
                             structured_config:
                                Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config
                                schema.
+
+                        """
+
+            class LinkMetadata(AvdModel):
+                """Subclass of AvdModel."""
+
+                _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+                transceiver: str | None
+                """Transceiver on the fabric switch."""
+                peer_transceiver: str | None
+                """Transceiver on the connected endpoint."""
+                media: str | None
+                """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                cable_path: str | None
+                """Identifier of the physical route between the two interfaces."""
+
+                if TYPE_CHECKING:
+
+                    def __init__(
+                        self,
+                        *,
+                        transceiver: str | UndefinedType | None = Undefined,
+                        peer_transceiver: str | UndefinedType | None = Undefined,
+                        media: str | UndefinedType | None = Undefined,
+                        cable_path: str | UndefinedType | None = Undefined,
+                    ) -> None:
+                        """
+                        LinkMetadata.
+
+
+                        Subclass of AvdModel.
+
+                        Args:
+                            transceiver: Transceiver on the fabric switch.
+                            peer_transceiver: Transceiver on the connected endpoint.
+                            media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                            cable_path: Identifier of the physical route between the two interfaces.
 
                         """
 
@@ -5351,12 +5455,14 @@ class EosDesigns(EosDesignsRootModel):
             CampusLinkType._item_type = str
 
             _fields: ClassVar[dict] = {
+                "link_metadata_rules": {"type": LinkMetadataRules},
                 "switch_ports": {"type": SwitchPorts},
                 "switches": {"type": Switches},
                 "endpoint_ports": {"type": EndpointPorts},
                 "descriptions": {"type": Descriptions},
                 "subinterfaces": {"type": Subinterfaces},
                 "port_channel": {"type": PortChannel},
+                "link_metadata": {"type": LinkMetadata},
                 "speed": {"type": str},
                 "description": {"type": str},
                 "profile": {"type": str},
@@ -5395,6 +5501,25 @@ class EosDesigns(EosDesignsRootModel):
                 "raw_eos_cli": {"type": str},
                 "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
             }
+            link_metadata_rules: LinkMetadataRules
+            """
+            Override physical link metadata for interfaces selected by switch and port regex patterns.
+            Patterns
+            must match the full local switch hostname and expanded local interface name.
+            An omitted pattern
+            matches all values. When both patterns are set, both must match.
+            Rules apply only to physical
+            interfaces selected by this adapter or network port entry.
+            All matching rules are applied in order.
+            Later rules override only the metadata fields they define.
+            Interfaces without a matching rule retain
+            their shared `link_metadata` settings.
+            Configure rules directly on adapters or network port entries.
+            Rules cannot be configured in port profiles.
+
+            Subclass of AvdList with `LinkMetadataRulesItem`
+            items.
+            """
             switch_ports: SwitchPorts
             """
             List of switch interfaces.
@@ -5457,6 +5582,16 @@ class EosDesigns(EosDesignsRootModel):
             port_channel: PortChannel
             """
             Used for port-channel adapter.
+
+            Subclass of AvdModel.
+            """
+            link_metadata: LinkMetadata
+            """
+            Shared physical link metadata applied to all physical interfaces selected by this entry.
+            Unset
+            fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+            precedence.
+            Matching `link_metadata_rules` can override individual fields.
 
             Subclass of AvdModel.
             """
@@ -5658,12 +5793,14 @@ class EosDesigns(EosDesignsRootModel):
                 def __init__(
                     self,
                     *,
+                    link_metadata_rules: LinkMetadataRules | UndefinedType = Undefined,
                     switch_ports: SwitchPorts | UndefinedType = Undefined,
                     switches: Switches | UndefinedType = Undefined,
                     endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                     descriptions: Descriptions | UndefinedType = Undefined,
                     subinterfaces: Subinterfaces | UndefinedType = Undefined,
                     port_channel: PortChannel | UndefinedType = Undefined,
+                    link_metadata: LinkMetadata | UndefinedType = Undefined,
                     speed: Speed | UndefinedType | None = Undefined,
                     description: str | UndefinedType | None = Undefined,
                     profile: str | UndefinedType | None = Undefined,
@@ -5709,6 +5846,23 @@ class EosDesigns(EosDesignsRootModel):
                     Subclass of AvdModel.
 
                     Args:
+                        link_metadata_rules:
+                           Override physical link metadata for interfaces selected by switch and port regex patterns.
+                           Patterns
+                           must match the full local switch hostname and expanded local interface name.
+                           An omitted pattern
+                           matches all values. When both patterns are set, both must match.
+                           Rules apply only to physical
+                           interfaces selected by this adapter or network port entry.
+                           All matching rules are applied in order.
+                           Later rules override only the metadata fields they define.
+                           Interfaces without a matching rule retain
+                           their shared `link_metadata` settings.
+                           Configure rules directly on adapters or network port entries.
+                           Rules cannot be configured in port profiles.
+
+                           Subclass of AvdList with `LinkMetadataRulesItem`
+                           items.
                         switch_ports:
                            List of switch interfaces.
                            The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
@@ -5760,6 +5914,14 @@ class EosDesigns(EosDesignsRootModel):
                            Subclass of AvdIndexedList with `SubinterfacesItem` items. Primary key is `number` (`int`).
                         port_channel:
                            Used for port-channel adapter.
+
+                           Subclass of AvdModel.
+                        link_metadata:
+                           Shared physical link metadata applied to all physical interfaces selected by this entry.
+                           Unset
+                           fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                           precedence.
+                           Matching `link_metadata_rules` can override individual fields.
 
                            Subclass of AvdModel.
                         speed:
@@ -31694,6 +31856,73 @@ class EosDesigns(EosDesignsRootModel):
     class NetworkPortsItem(AvdModel):
         """Subclass of AvdModel."""
 
+        class LinkMetadataRulesItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "switch_pattern": {"type": str},
+                "switch_port_pattern": {"type": str},
+                "transceiver": {"type": str},
+                "peer_transceiver": {"type": str},
+                "media": {"type": str},
+                "cable_path": {"type": str},
+            }
+            switch_pattern: str | None
+            """
+            Regular expression matching the full local switch hostname. If omitted, matches all switches
+            selected by this entry.
+            """
+            switch_port_pattern: str | None
+            """
+            Regular expression matching the full expanded local interface name. If omitted, matches all
+            interfaces selected by this entry.
+            """
+            transceiver: str | None
+            """Transceiver on the fabric switch."""
+            peer_transceiver: str | None
+            """Transceiver on the connected endpoint."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    switch_pattern: str | UndefinedType | None = Undefined,
+                    switch_port_pattern: str | UndefinedType | None = Undefined,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    LinkMetadataRulesItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        switch_pattern:
+                           Regular expression matching the full local switch hostname. If omitted, matches all switches
+                           selected by this entry.
+                        switch_port_pattern:
+                           Regular expression matching the full expanded local interface name. If omitted, matches all
+                           interfaces selected by this entry.
+                        transceiver: Transceiver on the fabric switch.
+                        peer_transceiver: Transceiver on the connected endpoint.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class LinkMetadataRules(AvdList[LinkMetadataRulesItem]):
+            """Subclass of AvdList with `LinkMetadataRulesItem` items."""
+
+        LinkMetadataRules._item_type = LinkMetadataRulesItem
+
         class Switches(AvdList[str]):
             """Subclass of AvdList with `str` items."""
 
@@ -31708,6 +31937,43 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdList with `str` items."""
 
         SwitchPorts._item_type = str
+
+        class LinkMetadata(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+            transceiver: str | None
+            """Transceiver on the fabric switch."""
+            peer_transceiver: str | None
+            """Transceiver on the connected endpoint."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    LinkMetadata.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transceiver: Transceiver on the fabric switch.
+                        peer_transceiver: Transceiver on the connected endpoint.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
 
         Speed: TypeAlias = Literal[
             "100full",
@@ -33299,11 +33565,13 @@ class EosDesigns(EosDesignsRootModel):
         CampusLinkType._item_type = str
 
         _fields: ClassVar[dict] = {
+            "link_metadata_rules": {"type": LinkMetadataRules},
             "switches": {"type": Switches},
             "platforms": {"type": Platforms},
             "switch_ports": {"type": SwitchPorts},
             "description": {"type": str},
             "endpoint": {"type": str},
+            "link_metadata": {"type": LinkMetadata},
             "speed": {"type": str},
             "profile": {"type": str},
             "enabled": {"type": bool, "default": True},
@@ -33342,6 +33610,25 @@ class EosDesigns(EosDesignsRootModel):
             "raw_eos_cli": {"type": str},
             "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
         }
+        link_metadata_rules: LinkMetadataRules
+        """
+        Override physical link metadata for interfaces selected by switch and port regex patterns.
+        Patterns
+        must match the full local switch hostname and expanded local interface name.
+        An omitted pattern
+        matches all values. When both patterns are set, both must match.
+        Rules apply only to physical
+        interfaces selected by this adapter or network port entry.
+        All matching rules are applied in order.
+        Later rules override only the metadata fields they define.
+        Interfaces without a matching rule retain
+        their shared `link_metadata` settings.
+        Configure rules directly on adapters or network port entries.
+        Rules cannot be configured in port profiles.
+
+        Subclass of AvdList with `LinkMetadataRulesItem`
+        items.
+        """
         switches: Switches
         """
         Regex matching the full hostname of one or more switches.
@@ -33411,6 +33698,16 @@ class EosDesigns(EosDesignsRootModel):
         """
         endpoint: str | None
         """Name or description of the endpoints connected to these ports."""
+        link_metadata: LinkMetadata
+        """
+        Shared physical link metadata applied to all physical interfaces selected by this entry.
+        Unset
+        fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+        precedence.
+        Matching `link_metadata_rules` can override individual fields.
+
+        Subclass of AvdModel.
+        """
         speed: Speed | None
         """
         Set adapter speed.
@@ -33595,11 +33892,13 @@ class EosDesigns(EosDesignsRootModel):
             def __init__(
                 self,
                 *,
+                link_metadata_rules: LinkMetadataRules | UndefinedType = Undefined,
                 switches: Switches | UndefinedType = Undefined,
                 platforms: Platforms | UndefinedType = Undefined,
                 switch_ports: SwitchPorts | UndefinedType = Undefined,
                 description: str | UndefinedType | None = Undefined,
                 endpoint: str | UndefinedType | None = Undefined,
+                link_metadata: LinkMetadata | UndefinedType = Undefined,
                 speed: Speed | UndefinedType | None = Undefined,
                 profile: str | UndefinedType | None = Undefined,
                 enabled: bool | UndefinedType = Undefined,
@@ -33645,6 +33944,23 @@ class EosDesigns(EosDesignsRootModel):
                 Subclass of AvdModel.
 
                 Args:
+                    link_metadata_rules:
+                       Override physical link metadata for interfaces selected by switch and port regex patterns.
+                       Patterns
+                       must match the full local switch hostname and expanded local interface name.
+                       An omitted pattern
+                       matches all values. When both patterns are set, both must match.
+                       Rules apply only to physical
+                       interfaces selected by this adapter or network port entry.
+                       All matching rules are applied in order.
+                       Later rules override only the metadata fields they define.
+                       Interfaces without a matching rule retain
+                       their shared `link_metadata` settings.
+                       Configure rules directly on adapters or network port entries.
+                       Rules cannot be configured in port profiles.
+
+                       Subclass of AvdList with `LinkMetadataRulesItem`
+                       items.
                     switches:
                        Regex matching the full hostname of one or more switches.
                        The regular expression must match the full
@@ -33705,6 +34021,14 @@ class EosDesigns(EosDesignsRootModel):
                        By default the description is templated from the `endpoint`
                        key if set.
                     endpoint: Name or description of the endpoints connected to these ports.
+                    link_metadata:
+                       Shared physical link metadata applied to all physical interfaces selected by this entry.
+                       Unset
+                       fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                       precedence.
+                       Matching `link_metadata_rules` can override individual fields.
+
+                       Subclass of AvdModel.
                     speed:
                        Set adapter speed.
                        If not specified speed will be auto.
@@ -51698,6 +52022,43 @@ class EosDesigns(EosDesignsRootModel):
 
                     """
 
+        class LinkMetadata(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+            transceiver: str | None
+            """Transceiver on the fabric switch."""
+            peer_transceiver: str | None
+            """Transceiver on the connected endpoint."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    LinkMetadata.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transceiver: Transceiver on the fabric switch.
+                        peer_transceiver: Transceiver on the connected endpoint.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
         Speed: TypeAlias = Literal[
             "100full",
             "100g",
@@ -52995,6 +53356,7 @@ class EosDesigns(EosDesignsRootModel):
             "profile": {"type": str},
             "parent_profile": {"type": str},
             "port_channel": {"type": PortChannel},
+            "link_metadata": {"type": LinkMetadata},
             "speed": {"type": str},
             "description": {"type": str},
             "enabled": {"type": bool, "default": True},
@@ -53047,6 +53409,16 @@ class EosDesigns(EosDesignsRootModel):
         port_channel: PortChannel
         """
         Used for port-channel adapter.
+
+        Subclass of AvdModel.
+        """
+        link_metadata: LinkMetadata
+        """
+        Shared physical link metadata applied to all physical interfaces selected by this entry.
+        Unset
+        fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+        precedence.
+        Matching `link_metadata_rules` can override individual fields.
 
         Subclass of AvdModel.
         """
@@ -53249,6 +53621,7 @@ class EosDesigns(EosDesignsRootModel):
                 profile: str | UndefinedType = Undefined,
                 parent_profile: str | UndefinedType | None = Undefined,
                 port_channel: PortChannel | UndefinedType = Undefined,
+                link_metadata: LinkMetadata | UndefinedType = Undefined,
                 speed: Speed | UndefinedType | None = Undefined,
                 description: str | UndefinedType | None = Undefined,
                 enabled: bool | UndefinedType = Undefined,
@@ -53304,6 +53677,14 @@ class EosDesigns(EosDesignsRootModel):
                        across any number of levels.
                     port_channel:
                        Used for port-channel adapter.
+
+                       Subclass of AvdModel.
+                    link_metadata:
+                       Shared physical link metadata applied to all physical interfaces selected by this entry.
+                       Unset
+                       fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                       precedence.
+                       Matching `link_metadata_rules` can override individual fields.
 
                        Subclass of AvdModel.
                     speed:
@@ -84869,6 +85250,73 @@ class EosDesigns(EosDesignsRootModel):
                 class AdaptersItem(AvdModel):
                     """Subclass of AvdModel."""
 
+                    class LinkMetadataRulesItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "switch_pattern": {"type": str},
+                            "switch_port_pattern": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        switch_pattern: str | None
+                        """
+                        Regular expression matching the full local switch hostname. If omitted, matches all switches
+                        selected by this entry.
+                        """
+                        switch_port_pattern: str | None
+                        """
+                        Regular expression matching the full expanded local interface name. If omitted, matches all
+                        interfaces selected by this entry.
+                        """
+                        transceiver: str | None
+                        """Transceiver on the fabric switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the connected endpoint."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                switch_pattern: str | UndefinedType | None = Undefined,
+                                switch_port_pattern: str | UndefinedType | None = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                LinkMetadataRulesItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    switch_pattern:
+                                       Regular expression matching the full local switch hostname. If omitted, matches all switches
+                                       selected by this entry.
+                                    switch_port_pattern:
+                                       Regular expression matching the full expanded local interface name. If omitted, matches all
+                                       interfaces selected by this entry.
+                                    transceiver: Transceiver on the fabric switch.
+                                    peer_transceiver: Transceiver on the connected endpoint.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class LinkMetadataRules(AvdList[LinkMetadataRulesItem]):
+                        """Subclass of AvdList with `LinkMetadataRulesItem` items."""
+
+                    LinkMetadataRules._item_type = LinkMetadataRulesItem
+
                     class SwitchPorts(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
 
@@ -85493,6 +85941,48 @@ class EosDesigns(EosDesignsRootModel):
                                     structured_config:
                                        Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config
                                        schema.
+
+                                """
+
+                    class LinkMetadata(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the fabric switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the connected endpoint."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                LinkMetadata.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the fabric switch.
+                                    peer_transceiver: Transceiver on the connected endpoint.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
 
                                 """
 
@@ -86802,12 +87292,14 @@ class EosDesigns(EosDesignsRootModel):
                     CampusLinkType._item_type = str
 
                     _fields: ClassVar[dict] = {
+                        "link_metadata_rules": {"type": LinkMetadataRules},
                         "switch_ports": {"type": SwitchPorts},
                         "switches": {"type": Switches},
                         "endpoint_ports": {"type": EndpointPorts},
                         "descriptions": {"type": Descriptions},
                         "subinterfaces": {"type": Subinterfaces},
                         "port_channel": {"type": PortChannel},
+                        "link_metadata": {"type": LinkMetadata},
                         "speed": {"type": str},
                         "description": {"type": str},
                         "profile": {"type": str},
@@ -86846,6 +87338,25 @@ class EosDesigns(EosDesignsRootModel):
                         "raw_eos_cli": {"type": str},
                         "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                     }
+                    link_metadata_rules: LinkMetadataRules
+                    """
+                    Override physical link metadata for interfaces selected by switch and port regex patterns.
+                    Patterns
+                    must match the full local switch hostname and expanded local interface name.
+                    An omitted pattern
+                    matches all values. When both patterns are set, both must match.
+                    Rules apply only to physical
+                    interfaces selected by this adapter or network port entry.
+                    All matching rules are applied in order.
+                    Later rules override only the metadata fields they define.
+                    Interfaces without a matching rule retain
+                    their shared `link_metadata` settings.
+                    Configure rules directly on adapters or network port entries.
+                    Rules cannot be configured in port profiles.
+
+                    Subclass of AvdList with `LinkMetadataRulesItem`
+                    items.
+                    """
                     switch_ports: SwitchPorts
                     """
                     List of switch interfaces.
@@ -86908,6 +87419,16 @@ class EosDesigns(EosDesignsRootModel):
                     port_channel: PortChannel
                     """
                     Used for port-channel adapter.
+
+                    Subclass of AvdModel.
+                    """
+                    link_metadata: LinkMetadata
+                    """
+                    Shared physical link metadata applied to all physical interfaces selected by this entry.
+                    Unset
+                    fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                    precedence.
+                    Matching `link_metadata_rules` can override individual fields.
 
                     Subclass of AvdModel.
                     """
@@ -87109,12 +87630,14 @@ class EosDesigns(EosDesignsRootModel):
                         def __init__(
                             self,
                             *,
+                            link_metadata_rules: LinkMetadataRules | UndefinedType = Undefined,
                             switch_ports: SwitchPorts | UndefinedType = Undefined,
                             switches: Switches | UndefinedType = Undefined,
                             endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                             descriptions: Descriptions | UndefinedType = Undefined,
                             subinterfaces: Subinterfaces | UndefinedType = Undefined,
                             port_channel: PortChannel | UndefinedType = Undefined,
+                            link_metadata: LinkMetadata | UndefinedType = Undefined,
                             speed: Speed | UndefinedType | None = Undefined,
                             description: str | UndefinedType | None = Undefined,
                             profile: str | UndefinedType | None = Undefined,
@@ -87160,6 +87683,23 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
+                                link_metadata_rules:
+                                   Override physical link metadata for interfaces selected by switch and port regex patterns.
+                                   Patterns
+                                   must match the full local switch hostname and expanded local interface name.
+                                   An omitted pattern
+                                   matches all values. When both patterns are set, both must match.
+                                   Rules apply only to physical
+                                   interfaces selected by this adapter or network port entry.
+                                   All matching rules are applied in order.
+                                   Later rules override only the metadata fields they define.
+                                   Interfaces without a matching rule retain
+                                   their shared `link_metadata` settings.
+                                   Configure rules directly on adapters or network port entries.
+                                   Rules cannot be configured in port profiles.
+
+                                   Subclass of AvdList with `LinkMetadataRulesItem`
+                                   items.
                                 switch_ports:
                                    List of switch interfaces.
                                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
@@ -87211,6 +87751,14 @@ class EosDesigns(EosDesignsRootModel):
                                    Subclass of AvdIndexedList with `SubinterfacesItem` items. Primary key is `number` (`int`).
                                 port_channel:
                                    Used for port-channel adapter.
+
+                                   Subclass of AvdModel.
+                                link_metadata:
+                                   Shared physical link metadata applied to all physical interfaces selected by this entry.
+                                   Unset
+                                   fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                                   precedence.
+                                   Matching `link_metadata_rules` can override individual fields.
 
                                    Subclass of AvdModel.
                                 speed:
@@ -87487,6 +88035,73 @@ class EosDesigns(EosDesignsRootModel):
                 class AdaptersItem(AvdModel):
                     """Subclass of AvdModel."""
 
+                    class LinkMetadataRulesItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "switch_pattern": {"type": str},
+                            "switch_port_pattern": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        switch_pattern: str | None
+                        """
+                        Regular expression matching the full local switch hostname. If omitted, matches all switches
+                        selected by this entry.
+                        """
+                        switch_port_pattern: str | None
+                        """
+                        Regular expression matching the full expanded local interface name. If omitted, matches all
+                        interfaces selected by this entry.
+                        """
+                        transceiver: str | None
+                        """Transceiver on the fabric switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the connected endpoint."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                switch_pattern: str | UndefinedType | None = Undefined,
+                                switch_port_pattern: str | UndefinedType | None = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                LinkMetadataRulesItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    switch_pattern:
+                                       Regular expression matching the full local switch hostname. If omitted, matches all switches
+                                       selected by this entry.
+                                    switch_port_pattern:
+                                       Regular expression matching the full expanded local interface name. If omitted, matches all
+                                       interfaces selected by this entry.
+                                    transceiver: Transceiver on the fabric switch.
+                                    peer_transceiver: Transceiver on the connected endpoint.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class LinkMetadataRules(AvdList[LinkMetadataRulesItem]):
+                        """Subclass of AvdList with `LinkMetadataRulesItem` items."""
+
+                    LinkMetadataRules._item_type = LinkMetadataRulesItem
+
                     class SwitchPorts(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
 
@@ -88111,6 +88726,48 @@ class EosDesigns(EosDesignsRootModel):
                                     structured_config:
                                        Custom structured config added under port_channel_interfaces.[name=<interface>] for the EOS Config
                                        schema.
+
+                                """
+
+                    class LinkMetadata(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the fabric switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the connected endpoint."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                LinkMetadata.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the fabric switch.
+                                    peer_transceiver: Transceiver on the connected endpoint.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
 
                                 """
 
@@ -89420,12 +90077,14 @@ class EosDesigns(EosDesignsRootModel):
                     CampusLinkType._item_type = str
 
                     _fields: ClassVar[dict] = {
+                        "link_metadata_rules": {"type": LinkMetadataRules},
                         "switch_ports": {"type": SwitchPorts},
                         "switches": {"type": Switches},
                         "endpoint_ports": {"type": EndpointPorts},
                         "descriptions": {"type": Descriptions},
                         "subinterfaces": {"type": Subinterfaces},
                         "port_channel": {"type": PortChannel},
+                        "link_metadata": {"type": LinkMetadata},
                         "speed": {"type": str},
                         "description": {"type": str},
                         "profile": {"type": str},
@@ -89464,6 +90123,25 @@ class EosDesigns(EosDesignsRootModel):
                         "raw_eos_cli": {"type": str},
                         "structured_config": {"type": EosCliConfigGen.EthernetInterfacesItem},
                     }
+                    link_metadata_rules: LinkMetadataRules
+                    """
+                    Override physical link metadata for interfaces selected by switch and port regex patterns.
+                    Patterns
+                    must match the full local switch hostname and expanded local interface name.
+                    An omitted pattern
+                    matches all values. When both patterns are set, both must match.
+                    Rules apply only to physical
+                    interfaces selected by this adapter or network port entry.
+                    All matching rules are applied in order.
+                    Later rules override only the metadata fields they define.
+                    Interfaces without a matching rule retain
+                    their shared `link_metadata` settings.
+                    Configure rules directly on adapters or network port entries.
+                    Rules cannot be configured in port profiles.
+
+                    Subclass of AvdList with `LinkMetadataRulesItem`
+                    items.
+                    """
                     switch_ports: SwitchPorts
                     """
                     List of switch interfaces.
@@ -89526,6 +90204,16 @@ class EosDesigns(EosDesignsRootModel):
                     port_channel: PortChannel
                     """
                     Used for port-channel adapter.
+
+                    Subclass of AvdModel.
+                    """
+                    link_metadata: LinkMetadata
+                    """
+                    Shared physical link metadata applied to all physical interfaces selected by this entry.
+                    Unset
+                    fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                    precedence.
+                    Matching `link_metadata_rules` can override individual fields.
 
                     Subclass of AvdModel.
                     """
@@ -89727,12 +90415,14 @@ class EosDesigns(EosDesignsRootModel):
                         def __init__(
                             self,
                             *,
+                            link_metadata_rules: LinkMetadataRules | UndefinedType = Undefined,
                             switch_ports: SwitchPorts | UndefinedType = Undefined,
                             switches: Switches | UndefinedType = Undefined,
                             endpoint_ports: EndpointPorts | UndefinedType = Undefined,
                             descriptions: Descriptions | UndefinedType = Undefined,
                             subinterfaces: Subinterfaces | UndefinedType = Undefined,
                             port_channel: PortChannel | UndefinedType = Undefined,
+                            link_metadata: LinkMetadata | UndefinedType = Undefined,
                             speed: Speed | UndefinedType | None = Undefined,
                             description: str | UndefinedType | None = Undefined,
                             profile: str | UndefinedType | None = Undefined,
@@ -89778,6 +90468,23 @@ class EosDesigns(EosDesignsRootModel):
                             Subclass of AvdModel.
 
                             Args:
+                                link_metadata_rules:
+                                   Override physical link metadata for interfaces selected by switch and port regex patterns.
+                                   Patterns
+                                   must match the full local switch hostname and expanded local interface name.
+                                   An omitted pattern
+                                   matches all values. When both patterns are set, both must match.
+                                   Rules apply only to physical
+                                   interfaces selected by this adapter or network port entry.
+                                   All matching rules are applied in order.
+                                   Later rules override only the metadata fields they define.
+                                   Interfaces without a matching rule retain
+                                   their shared `link_metadata` settings.
+                                   Configure rules directly on adapters or network port entries.
+                                   Rules cannot be configured in port profiles.
+
+                                   Subclass of AvdList with `LinkMetadataRulesItem`
+                                   items.
                                 switch_ports:
                                    List of switch interfaces.
                                    The lists `endpoint_ports`, `switch_ports`, and `switches` must have the
@@ -89829,6 +90536,14 @@ class EosDesigns(EosDesignsRootModel):
                                    Subclass of AvdIndexedList with `SubinterfacesItem` items. Primary key is `number` (`int`).
                                 port_channel:
                                    Used for port-channel adapter.
+
+                                   Subclass of AvdModel.
+                                link_metadata:
+                                   Shared physical link metadata applied to all physical interfaces selected by this entry.
+                                   Unset
+                                   fields are inherited from port profiles. Fields configured on the adapter or network port entry take
+                                   precedence.
+                                   Matching `link_metadata_rules` can override individual fields.
 
                                    Subclass of AvdModel.
                                 speed:
@@ -128621,7 +129336,12 @@ class EosDesigns(EosDesignsRootModel):
     Optional profiles to share common settings for connected_endpoints and/or network_ports.
     Keys are
     the same used under endpoints adapters. Keys defined under endpoints adapters take precedence.
-    Subclass of AvdIndexedList with `PortProfilesItem` items. Primary key is `profile` (`str`).
+    Shared `link_metadata` can be configured in profiles. Configure `link_metadata_rules` directly on
+    adapters or network port entries.
+
+
+    Subclass of AvdIndexedList with `PortProfilesItem` items.
+    Primary key is `profile` (`str`).
     """
     ptp_profiles: PtpProfiles
     """
@@ -130764,7 +131484,12 @@ class EosDesigns(EosDesignsRootModel):
                    Optional profiles to share common settings for connected_endpoints and/or network_ports.
                    Keys are
                    the same used under endpoints adapters. Keys defined under endpoints adapters take precedence.
-                   Subclass of AvdIndexedList with `PortProfilesItem` items. Primary key is `profile` (`str`).
+                   Shared `link_metadata` can be configured in profiles. Configure `link_metadata_rules` directly on
+                   adapters or network port entries.
+
+
+                   Subclass of AvdIndexedList with `PortProfilesItem` items.
+                   Primary key is `profile` (`str`).
                 ptp_profiles: Subclass of AvdIndexedList with `PtpProfilesItem` items. Primary key is `profile` (`str`).
                 ptp_settings:
                    Common PTP settings.
