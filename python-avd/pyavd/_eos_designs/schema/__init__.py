@@ -5909,7 +5909,18 @@ class EosDesigns(EosDesignsRootModel):
 
         Adapters._item_type = AdaptersItem
 
-        _fields: ClassVar[dict] = {"name": {"type": str}, "type": {"type": str}, "rack": {"type": str}, "adapters": {"type": Adapters}}
+        _fields: ClassVar[dict] = {
+            "name": {"type": str},
+            "type": {"type": str},
+            "site": {"type": str},
+            "location": {"type": str},
+            "row": {"type": str},
+            "rack": {"type": str},
+            "rack_unit": {"type": str},
+            "platform": {"type": str},
+            "serial_number": {"type": str},
+            "adapters": {"type": Adapters},
+        }
         name: str
         """Endpoint name will be used in the switchport description."""
         type: str | None
@@ -5917,8 +5928,20 @@ class EosDesigns(EosDesignsRootModel):
         Type of endpoint.
         This is used in descriptions and in documentation.
         """
+        site: str | None
+        """Physical building or data center facility where the endpoint is located."""
+        location: str | None
+        """Room, floor, data hall, or cage within the site where the endpoint is located."""
+        row: str | None
+        """Row within the location where the endpoint is located."""
         rack: str | None
-        """Rack is used for documentation purposes only."""
+        """Rack within the row where the endpoint is located."""
+        rack_unit: str | None
+        """Rack unit or range of rack units occupied by the endpoint."""
+        platform: str | None
+        """Hardware platform of the endpoint."""
+        serial_number: str | None
+        """Serial number of the endpoint."""
         adapters: Adapters
         """
         A list of adapters, group by adapters leveraging the same port-profile.
@@ -5934,7 +5957,13 @@ class EosDesigns(EosDesignsRootModel):
                 *,
                 name: str | UndefinedType = Undefined,
                 type: str | UndefinedType | None = Undefined,
+                site: str | UndefinedType | None = Undefined,
+                location: str | UndefinedType | None = Undefined,
+                row: str | UndefinedType | None = Undefined,
                 rack: str | UndefinedType | None = Undefined,
+                rack_unit: str | UndefinedType | None = Undefined,
+                platform: str | UndefinedType | None = Undefined,
+                serial_number: str | UndefinedType | None = Undefined,
                 adapters: Adapters | UndefinedType = Undefined,
             ) -> None:
                 """
@@ -5948,7 +5977,13 @@ class EosDesigns(EosDesignsRootModel):
                     type:
                        Type of endpoint.
                        This is used in descriptions and in documentation.
-                    rack: Rack is used for documentation purposes only.
+                    site: Physical building or data center facility where the endpoint is located.
+                    location: Room, floor, data hall, or cage within the site where the endpoint is located.
+                    row: Row within the location where the endpoint is located.
+                    rack: Rack within the row where the endpoint is located.
+                    rack_unit: Rack unit or range of rack units occupied by the endpoint.
+                    platform: Hardware platform of the endpoint.
+                    serial_number: Serial number of the endpoint.
                     adapters:
                        A list of adapters, group by adapters leveraging the same port-profile.
 
@@ -87325,7 +87360,18 @@ class EosDesigns(EosDesignsRootModel):
 
                 Adapters._item_type = AdaptersItem
 
-                _fields: ClassVar[dict] = {"name": {"type": str}, "type": {"type": str}, "rack": {"type": str}, "adapters": {"type": Adapters}}
+                _fields: ClassVar[dict] = {
+                    "name": {"type": str},
+                    "type": {"type": str},
+                    "site": {"type": str},
+                    "location": {"type": str},
+                    "row": {"type": str},
+                    "rack": {"type": str},
+                    "rack_unit": {"type": str},
+                    "platform": {"type": str},
+                    "serial_number": {"type": str},
+                    "adapters": {"type": Adapters},
+                }
                 name: str
                 """Endpoint name will be used in the switchport description."""
                 type: str | None
@@ -87335,8 +87381,20 @@ class EosDesigns(EosDesignsRootModel):
                 The default value is taken from
                 `connected_endpoints_keys[].type`.
                 """
+                site: str | None
+                """Physical building or data center facility where the endpoint is located."""
+                location: str | None
+                """Room, floor, data hall, or cage within the site where the endpoint is located."""
+                row: str | None
+                """Row within the location where the endpoint is located."""
                 rack: str | None
-                """Rack is used for documentation purposes only."""
+                """Rack within the row where the endpoint is located."""
+                rack_unit: str | None
+                """Rack unit or range of rack units occupied by the endpoint."""
+                platform: str | None
+                """Hardware platform of the endpoint."""
+                serial_number: str | None
+                """Serial number of the endpoint."""
                 adapters: Adapters
                 """
                 A list of adapters, group by adapters leveraging the same port-profile.
@@ -87352,7 +87410,13 @@ class EosDesigns(EosDesignsRootModel):
                         *,
                         name: str | UndefinedType = Undefined,
                         type: str | UndefinedType | None = Undefined,
+                        site: str | UndefinedType | None = Undefined,
+                        location: str | UndefinedType | None = Undefined,
+                        row: str | UndefinedType | None = Undefined,
                         rack: str | UndefinedType | None = Undefined,
+                        rack_unit: str | UndefinedType | None = Undefined,
+                        platform: str | UndefinedType | None = Undefined,
+                        serial_number: str | UndefinedType | None = Undefined,
                         adapters: Adapters | UndefinedType = Undefined,
                     ) -> None:
                         """
@@ -87368,7 +87432,13 @@ class EosDesigns(EosDesignsRootModel):
                                This is used in descriptions and in documentation.
                                The default value is taken from
                                `connected_endpoints_keys[].type`.
-                            rack: Rack is used for documentation purposes only.
+                            site: Physical building or data center facility where the endpoint is located.
+                            location: Room, floor, data hall, or cage within the site where the endpoint is located.
+                            row: Row within the location where the endpoint is located.
+                            rack: Rack within the row where the endpoint is located.
+                            rack_unit: Rack unit or range of rack units occupied by the endpoint.
+                            platform: Hardware platform of the endpoint.
+                            serial_number: Serial number of the endpoint.
                             adapters:
                                A list of adapters, group by adapters leveraging the same port-profile.
 
@@ -89908,7 +89978,18 @@ class EosDesigns(EosDesignsRootModel):
 
                 Adapters._item_type = AdaptersItem
 
-                _fields: ClassVar[dict] = {"name": {"type": str}, "type": {"type": str}, "rack": {"type": str}, "adapters": {"type": Adapters}}
+                _fields: ClassVar[dict] = {
+                    "name": {"type": str},
+                    "type": {"type": str},
+                    "site": {"type": str},
+                    "location": {"type": str},
+                    "row": {"type": str},
+                    "rack": {"type": str},
+                    "rack_unit": {"type": str},
+                    "platform": {"type": str},
+                    "serial_number": {"type": str},
+                    "adapters": {"type": Adapters},
+                }
                 name: str
                 """Endpoint name will be used in the switchport description."""
                 type: str | None
@@ -89918,8 +89999,20 @@ class EosDesigns(EosDesignsRootModel):
                 The default value is taken from
                 `connected_endpoints_keys[].type`.
                 """
+                site: str | None
+                """Physical building or data center facility where the endpoint is located."""
+                location: str | None
+                """Room, floor, data hall, or cage within the site where the endpoint is located."""
+                row: str | None
+                """Row within the location where the endpoint is located."""
                 rack: str | None
-                """Rack is used for documentation purposes only."""
+                """Rack within the row where the endpoint is located."""
+                rack_unit: str | None
+                """Rack unit or range of rack units occupied by the endpoint."""
+                platform: str | None
+                """Hardware platform of the endpoint."""
+                serial_number: str | None
+                """Serial number of the endpoint."""
                 adapters: Adapters
                 """
                 A list of adapters, group by adapters leveraging the same port-profile.
@@ -89935,7 +90028,13 @@ class EosDesigns(EosDesignsRootModel):
                         *,
                         name: str | UndefinedType = Undefined,
                         type: str | UndefinedType | None = Undefined,
+                        site: str | UndefinedType | None = Undefined,
+                        location: str | UndefinedType | None = Undefined,
+                        row: str | UndefinedType | None = Undefined,
                         rack: str | UndefinedType | None = Undefined,
+                        rack_unit: str | UndefinedType | None = Undefined,
+                        platform: str | UndefinedType | None = Undefined,
+                        serial_number: str | UndefinedType | None = Undefined,
                         adapters: Adapters | UndefinedType = Undefined,
                     ) -> None:
                         """
@@ -89951,7 +90050,13 @@ class EosDesigns(EosDesignsRootModel):
                                This is used in descriptions and in documentation.
                                The default value is taken from
                                `connected_endpoints_keys[].type`.
-                            rack: Rack is used for documentation purposes only.
+                            site: Physical building or data center facility where the endpoint is located.
+                            location: Room, floor, data hall, or cage within the site where the endpoint is located.
+                            row: Row within the location where the endpoint is located.
+                            rack: Rack within the row where the endpoint is located.
+                            rack_unit: Rack unit or range of rack units occupied by the endpoint.
+                            platform: Hardware platform of the endpoint.
+                            serial_number: Serial number of the endpoint.
                             adapters:
                                A list of adapters, group by adapters leveraging the same port-profile.
 

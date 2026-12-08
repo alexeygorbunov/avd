@@ -1492,6 +1492,12 @@ Both data models support variable inheritance from profiles defined under [`port
   - `cameras`
   - `generic_devices`
 
+Endpoint identity fields `site`, `location`, `row`, `rack`, `rack_unit`, `platform`, and `serial_number` are copied to
+`ethernet_interfaces[].metadata` as `peer_site`, `peer_location`, `peer_row`, `peer_rack`, `peer_rack_unit`, `peer_platform`, and
+`peer_serial_number` on each connected switch port, including port-channel members. The endpoint `name` is exposed as `metadata.peer`.
+These identity fields apply to physical Ethernet interfaces. Logical port-channel interfaces and subinterfaces do not receive them.
+These fields are optional. Unset fields are omitted, with no fallback to the fabric switch's identity.
+
 ??? example "Example with profiles"
 
     ```yaml
