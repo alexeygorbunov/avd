@@ -10106,6 +10106,97 @@ class EosDesigns(EosDesignsRootModel):
 
         UplinkInterfaces._item_type = str
 
+        class UplinkMetadata(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+            transceiver: str | None
+            """Transceiver on the downstream switch."""
+            peer_transceiver: str | None
+            """Transceiver on the upstream switch."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    UplinkMetadata.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transceiver: Transceiver on the downstream switch.
+                        peer_transceiver: Transceiver on the upstream switch.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class UplinkInterfacesMetadataItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "transceiver": {"type": str},
+                "peer_transceiver": {"type": str},
+                "media": {"type": str},
+                "cable_path": {"type": str},
+            }
+            name: str
+            """Interface name on the downstream switch. Range syntax is not supported."""
+            transceiver: str | None
+            """Transceiver on the downstream switch."""
+            peer_transceiver: str | None
+            """Transceiver on the upstream switch."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    name: str | UndefinedType = Undefined,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    UplinkInterfacesMetadataItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        name: Interface name on the downstream switch. Range syntax is not supported.
+                        transceiver: Transceiver on the downstream switch.
+                        peer_transceiver: Transceiver on the upstream switch.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+            """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+            _primary_key: ClassVar[str] = "name"
+
+        UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
+
         class UplinkSwitchInterfaces(AvdList[str]):
             """Subclass of AvdList with `str` items."""
 
@@ -13693,6 +13784,8 @@ class EosDesigns(EosDesignsRootModel):
             "uplink_ipv4_pool": {"type": str},
             "uplink_ipv6_pool": {"type": str},
             "uplink_interfaces": {"type": UplinkInterfaces},
+            "uplink_metadata": {"type": UplinkMetadata},
+            "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
             "uplink_switches": {"type": UplinkSwitches},
             "uplink_interface_speed": {"type": str},
@@ -14022,6 +14115,32 @@ class EosDesigns(EosDesignsRootModel):
 
 
         Subclass of AvdList with `str` items.
+        """
+        uplink_metadata: UplinkMetadata
+        """
+        Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+        The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+        on the upstream switch.
+        Unset fields are inherited from node groups, node type defaults, or device
+        profiles.
+        Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+        Subclass of
+        AvdModel.
+        """
+        uplink_interfaces_metadata: UplinkInterfacesMetadata
+        """
+        Physical link metadata overrides matched by the downstream interface name.
+        Unset fields are
+        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+        then from `uplink_metadata`.
+        Interface names refer to the resolved uplink interfaces, including
+        interfaces selected from platform defaults or CloudVision topology.
+        Entries for interfaces that are
+        not resolved uplinks are ignored.
+
+        Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+        items. Primary key is `name` (`str`).
         """
         uplink_switch_interfaces: UplinkSwitchInterfaces
         """
@@ -14912,6 +15031,8 @@ class EosDesigns(EosDesignsRootModel):
                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
+                uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                 uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -15195,6 +15316,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                        Subclass of AvdList with `str` items.
+                    uplink_metadata:
+                       Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                       The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                       on the upstream switch.
+                       Unset fields are inherited from node groups, node type defaults, or device
+                       profiles.
+                       Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                       Subclass of
+                       AvdModel.
+                    uplink_interfaces_metadata:
+                       Physical link metadata overrides matched by the downstream interface name.
+                       Unset fields are
+                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                       then from `uplink_metadata`.
+                       Interface names refer to the resolved uplink interfaces, including
+                       interfaces selected from platform defaults or CloudVision topology.
+                       Entries for interfaces that are
+                       not resolved uplinks are ignored.
+
+                       Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                       items. Primary key is `name` (`str`).
                     uplink_switch_interfaces:
                        Interfaces located on uplink switches.
 
@@ -16077,6 +16220,97 @@ class EosDesigns(EosDesignsRootModel):
             """Subclass of AvdList with `str` items."""
 
         UplinkInterfaces._item_type = str
+
+        class UplinkMetadata(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {"transceiver": {"type": str}, "peer_transceiver": {"type": str}, "media": {"type": str}, "cable_path": {"type": str}}
+            transceiver: str | None
+            """Transceiver on the downstream switch."""
+            peer_transceiver: str | None
+            """Transceiver on the upstream switch."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    UplinkMetadata.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        transceiver: Transceiver on the downstream switch.
+                        peer_transceiver: Transceiver on the upstream switch.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class UplinkInterfacesMetadataItem(AvdModel):
+            """Subclass of AvdModel."""
+
+            _fields: ClassVar[dict] = {
+                "name": {"type": str},
+                "transceiver": {"type": str},
+                "peer_transceiver": {"type": str},
+                "media": {"type": str},
+                "cable_path": {"type": str},
+            }
+            name: str
+            """Interface name on the downstream switch. Range syntax is not supported."""
+            transceiver: str | None
+            """Transceiver on the downstream switch."""
+            peer_transceiver: str | None
+            """Transceiver on the upstream switch."""
+            media: str | None
+            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+            cable_path: str | None
+            """Identifier of the physical route between the two interfaces."""
+
+            if TYPE_CHECKING:
+
+                def __init__(
+                    self,
+                    *,
+                    name: str | UndefinedType = Undefined,
+                    transceiver: str | UndefinedType | None = Undefined,
+                    peer_transceiver: str | UndefinedType | None = Undefined,
+                    media: str | UndefinedType | None = Undefined,
+                    cable_path: str | UndefinedType | None = Undefined,
+                ) -> None:
+                    """
+                    UplinkInterfacesMetadataItem.
+
+
+                    Subclass of AvdModel.
+
+                    Args:
+                        name: Interface name on the downstream switch. Range syntax is not supported.
+                        transceiver: Transceiver on the downstream switch.
+                        peer_transceiver: Transceiver on the upstream switch.
+                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                        cable_path: Identifier of the physical route between the two interfaces.
+
+                    """
+
+        class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+            """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+            _primary_key: ClassVar[str] = "name"
+
+        UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
         class UplinkSwitchInterfaces(AvdList[str]):
             """Subclass of AvdList with `str` items."""
@@ -19666,6 +19900,8 @@ class EosDesigns(EosDesignsRootModel):
             "uplink_ipv4_pool": {"type": str},
             "uplink_ipv6_pool": {"type": str},
             "uplink_interfaces": {"type": UplinkInterfaces},
+            "uplink_metadata": {"type": UplinkMetadata},
+            "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
             "uplink_switches": {"type": UplinkSwitches},
             "uplink_interface_speed": {"type": str},
@@ -20004,6 +20240,32 @@ class EosDesigns(EosDesignsRootModel):
 
 
         Subclass of AvdList with `str` items.
+        """
+        uplink_metadata: UplinkMetadata
+        """
+        Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+        The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+        on the upstream switch.
+        Unset fields are inherited from node groups, node type defaults, or device
+        profiles.
+        Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+        Subclass of
+        AvdModel.
+        """
+        uplink_interfaces_metadata: UplinkInterfacesMetadata
+        """
+        Physical link metadata overrides matched by the downstream interface name.
+        Unset fields are
+        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+        then from `uplink_metadata`.
+        Interface names refer to the resolved uplink interfaces, including
+        interfaces selected from platform defaults or CloudVision topology.
+        Entries for interfaces that are
+        not resolved uplinks are ignored.
+
+        Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+        items. Primary key is `name` (`str`).
         """
         uplink_switch_interfaces: UplinkSwitchInterfaces
         """
@@ -20895,6 +21157,8 @@ class EosDesigns(EosDesignsRootModel):
                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
+                uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                 uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -21185,6 +21449,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                        Subclass of AvdList with `str` items.
+                    uplink_metadata:
+                       Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                       The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                       on the upstream switch.
+                       Unset fields are inherited from node groups, node type defaults, or device
+                       profiles.
+                       Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                       Subclass of
+                       AvdModel.
+                    uplink_interfaces_metadata:
+                       Physical link metadata overrides matched by the downstream interface name.
+                       Unset fields are
+                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                       then from `uplink_metadata`.
+                       Interface names refer to the resolved uplink interfaces, including
+                       interfaces selected from platform defaults or CloudVision topology.
+                       Entries for interfaces that are
+                       not resolved uplinks are ignored.
+
+                       Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                       items. Primary key is `name` (`str`).
                     uplink_switch_interfaces:
                        Interfaces located on uplink switches.
 
@@ -61671,6 +61957,102 @@ class EosDesigns(EosDesignsRootModel):
 
                     UplinkInterfaces._item_type = str
 
+                    class UplinkMetadata(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkMetadata.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
+
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
 
@@ -65269,6 +65651,8 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -65573,6 +65957,32 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
+
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -66459,6 +66869,8 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -66725,6 +67137,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -67611,6 +68045,102 @@ class EosDesigns(EosDesignsRootModel):
                             """Subclass of AvdList with `str` items."""
 
                         UplinkInterfaces._item_type = str
+
+                        class UplinkMetadata(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            transceiver: str | None
+                            """Transceiver on the downstream switch."""
+                            peer_transceiver: str | None
+                            """Transceiver on the upstream switch."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    UplinkMetadata.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        transceiver: Transceiver on the downstream switch.
+                                        peer_transceiver: Transceiver on the upstream switch.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class UplinkInterfacesMetadataItem(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "name": {"type": str},
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            name: str
+                            """Interface name on the downstream switch. Range syntax is not supported."""
+                            transceiver: str | None
+                            """Transceiver on the downstream switch."""
+                            peer_transceiver: str | None
+                            """Transceiver on the upstream switch."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    name: str | UndefinedType = Undefined,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    UplinkInterfacesMetadataItem.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        name: Interface name on the downstream switch. Range syntax is not supported.
+                                        transceiver: Transceiver on the downstream switch.
+                                        peer_transceiver: Transceiver on the upstream switch.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                            """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                            _primary_key: ClassVar[str] = "name"
+
+                        UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                         class UplinkSwitchInterfaces(AvdList[str]):
                             """Subclass of AvdList with `str` items."""
@@ -71221,6 +71751,8 @@ class EosDesigns(EosDesignsRootModel):
                             "uplink_ipv4_pool": {"type": str},
                             "uplink_ipv6_pool": {"type": str},
                             "uplink_interfaces": {"type": UplinkInterfaces},
+                            "uplink_metadata": {"type": UplinkMetadata},
+                            "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                             "uplink_switches": {"type": UplinkSwitches},
                             "uplink_interface_speed": {"type": str},
@@ -71535,6 +72067,32 @@ class EosDesigns(EosDesignsRootModel):
 
 
                         Subclass of AvdList with `str` items.
+                        """
+                        uplink_metadata: UplinkMetadata
+                        """
+                        Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                        The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                        on the upstream switch.
+                        Unset fields are inherited from node groups, node type defaults, or device
+                        profiles.
+                        Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                        Subclass of
+                        AvdModel.
+                        """
+                        uplink_interfaces_metadata: UplinkInterfacesMetadata
+                        """
+                        Physical link metadata overrides matched by the downstream interface name.
+                        Unset fields are
+                        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                        then from `uplink_metadata`.
+                        Interface names refer to the resolved uplink interfaces, including
+                        interfaces selected from platform defaults or CloudVision topology.
+                        Entries for interfaces that are
+                        not resolved uplinks are ignored.
+
+                        Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                        items. Primary key is `name` (`str`).
                         """
                         uplink_switch_interfaces: UplinkSwitchInterfaces
                         """
@@ -72423,6 +72981,8 @@ class EosDesigns(EosDesignsRootModel):
                                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                                uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
+                                uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                                 uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -72696,6 +73256,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                        Subclass of AvdList with `str` items.
+                                    uplink_metadata:
+                                       Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                       The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                       on the upstream switch.
+                                       Unset fields are inherited from node groups, node type defaults, or device
+                                       profiles.
+                                       Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                                       Subclass of
+                                       AvdModel.
+                                    uplink_interfaces_metadata:
+                                       Physical link metadata overrides matched by the downstream interface name.
+                                       Unset fields are
+                                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                       then from `uplink_metadata`.
+                                       Interface names refer to the resolved uplink interfaces, including
+                                       interfaces selected from platform defaults or CloudVision topology.
+                                       Entries for interfaces that are
+                                       not resolved uplinks are ignored.
+
+                                       Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                       items. Primary key is `name` (`str`).
                                     uplink_switch_interfaces:
                                        Interfaces located on uplink switches.
 
@@ -73507,6 +74089,102 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     UplinkInterfaces._item_type = str
+
+                    class UplinkMetadata(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkMetadata.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
@@ -77108,6 +77786,8 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -77425,6 +78105,32 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
+
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -78313,6 +79019,8 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -78588,6 +79296,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -79474,6 +80204,102 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     UplinkInterfaces._item_type = str
+
+                    class UplinkMetadata(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkMetadata.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
@@ -83075,6 +83901,8 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -83389,6 +84217,32 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
+
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -84277,6 +85131,8 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -84550,6 +85406,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -102582,6 +103460,102 @@ class EosDesigns(EosDesignsRootModel):
 
                     UplinkInterfaces._item_type = str
 
+                    class UplinkMetadata(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkMetadata.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
+
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
 
@@ -106180,6 +107154,8 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -106484,6 +107460,32 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
+
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -107370,6 +108372,8 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -107636,6 +108640,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -108522,6 +109548,102 @@ class EosDesigns(EosDesignsRootModel):
                             """Subclass of AvdList with `str` items."""
 
                         UplinkInterfaces._item_type = str
+
+                        class UplinkMetadata(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            transceiver: str | None
+                            """Transceiver on the downstream switch."""
+                            peer_transceiver: str | None
+                            """Transceiver on the upstream switch."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    UplinkMetadata.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        transceiver: Transceiver on the downstream switch.
+                                        peer_transceiver: Transceiver on the upstream switch.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class UplinkInterfacesMetadataItem(AvdModel):
+                            """Subclass of AvdModel."""
+
+                            _fields: ClassVar[dict] = {
+                                "name": {"type": str},
+                                "transceiver": {"type": str},
+                                "peer_transceiver": {"type": str},
+                                "media": {"type": str},
+                                "cable_path": {"type": str},
+                            }
+                            name: str
+                            """Interface name on the downstream switch. Range syntax is not supported."""
+                            transceiver: str | None
+                            """Transceiver on the downstream switch."""
+                            peer_transceiver: str | None
+                            """Transceiver on the upstream switch."""
+                            media: str | None
+                            """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                            cable_path: str | None
+                            """Identifier of the physical route between the two interfaces."""
+
+                            if TYPE_CHECKING:
+
+                                def __init__(
+                                    self,
+                                    *,
+                                    name: str | UndefinedType = Undefined,
+                                    transceiver: str | UndefinedType | None = Undefined,
+                                    peer_transceiver: str | UndefinedType | None = Undefined,
+                                    media: str | UndefinedType | None = Undefined,
+                                    cable_path: str | UndefinedType | None = Undefined,
+                                ) -> None:
+                                    """
+                                    UplinkInterfacesMetadataItem.
+
+
+                                    Subclass of AvdModel.
+
+                                    Args:
+                                        name: Interface name on the downstream switch. Range syntax is not supported.
+                                        transceiver: Transceiver on the downstream switch.
+                                        peer_transceiver: Transceiver on the upstream switch.
+                                        media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                        cable_path: Identifier of the physical route between the two interfaces.
+
+                                    """
+
+                        class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                            """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                            _primary_key: ClassVar[str] = "name"
+
+                        UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                         class UplinkSwitchInterfaces(AvdList[str]):
                             """Subclass of AvdList with `str` items."""
@@ -112132,6 +113254,8 @@ class EosDesigns(EosDesignsRootModel):
                             "uplink_ipv4_pool": {"type": str},
                             "uplink_ipv6_pool": {"type": str},
                             "uplink_interfaces": {"type": UplinkInterfaces},
+                            "uplink_metadata": {"type": UplinkMetadata},
+                            "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                             "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                             "uplink_switches": {"type": UplinkSwitches},
                             "uplink_interface_speed": {"type": str},
@@ -112446,6 +113570,32 @@ class EosDesigns(EosDesignsRootModel):
 
 
                         Subclass of AvdList with `str` items.
+                        """
+                        uplink_metadata: UplinkMetadata
+                        """
+                        Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                        The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                        on the upstream switch.
+                        Unset fields are inherited from node groups, node type defaults, or device
+                        profiles.
+                        Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                        Subclass of
+                        AvdModel.
+                        """
+                        uplink_interfaces_metadata: UplinkInterfacesMetadata
+                        """
+                        Physical link metadata overrides matched by the downstream interface name.
+                        Unset fields are
+                        inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                        then from `uplink_metadata`.
+                        Interface names refer to the resolved uplink interfaces, including
+                        interfaces selected from platform defaults or CloudVision topology.
+                        Entries for interfaces that are
+                        not resolved uplinks are ignored.
+
+                        Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                        items. Primary key is `name` (`str`).
                         """
                         uplink_switch_interfaces: UplinkSwitchInterfaces
                         """
@@ -113334,6 +114484,8 @@ class EosDesigns(EosDesignsRootModel):
                                 uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                                 uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                                 uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                                uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
+                                uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                                 uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                                 uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                                 uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -113607,6 +114759,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                        Subclass of AvdList with `str` items.
+                                    uplink_metadata:
+                                       Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                       The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                       on the upstream switch.
+                                       Unset fields are inherited from node groups, node type defaults, or device
+                                       profiles.
+                                       Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                                       Subclass of
+                                       AvdModel.
+                                    uplink_interfaces_metadata:
+                                       Physical link metadata overrides matched by the downstream interface name.
+                                       Unset fields are
+                                       inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                       then from `uplink_metadata`.
+                                       Interface names refer to the resolved uplink interfaces, including
+                                       interfaces selected from platform defaults or CloudVision topology.
+                                       Entries for interfaces that are
+                                       not resolved uplinks are ignored.
+
+                                       Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                       items. Primary key is `name` (`str`).
                                     uplink_switch_interfaces:
                                        Interfaces located on uplink switches.
 
@@ -114418,6 +115592,102 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     UplinkInterfaces._item_type = str
+
+                    class UplinkMetadata(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkMetadata.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
@@ -118019,6 +119289,8 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -118336,6 +119608,32 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
+
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -119224,6 +120522,8 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -119499,6 +120799,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
@@ -120385,6 +121707,102 @@ class EosDesigns(EosDesignsRootModel):
                         """Subclass of AvdList with `str` items."""
 
                     UplinkInterfaces._item_type = str
+
+                    class UplinkMetadata(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkMetadata.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadataItem(AvdModel):
+                        """Subclass of AvdModel."""
+
+                        _fields: ClassVar[dict] = {
+                            "name": {"type": str},
+                            "transceiver": {"type": str},
+                            "peer_transceiver": {"type": str},
+                            "media": {"type": str},
+                            "cable_path": {"type": str},
+                        }
+                        name: str
+                        """Interface name on the downstream switch. Range syntax is not supported."""
+                        transceiver: str | None
+                        """Transceiver on the downstream switch."""
+                        peer_transceiver: str | None
+                        """Transceiver on the upstream switch."""
+                        media: str | None
+                        """Physical medium used for the link, such as SM, OM4, or Cat6."""
+                        cable_path: str | None
+                        """Identifier of the physical route between the two interfaces."""
+
+                        if TYPE_CHECKING:
+
+                            def __init__(
+                                self,
+                                *,
+                                name: str | UndefinedType = Undefined,
+                                transceiver: str | UndefinedType | None = Undefined,
+                                peer_transceiver: str | UndefinedType | None = Undefined,
+                                media: str | UndefinedType | None = Undefined,
+                                cable_path: str | UndefinedType | None = Undefined,
+                            ) -> None:
+                                """
+                                UplinkInterfacesMetadataItem.
+
+
+                                Subclass of AvdModel.
+
+                                Args:
+                                    name: Interface name on the downstream switch. Range syntax is not supported.
+                                    transceiver: Transceiver on the downstream switch.
+                                    peer_transceiver: Transceiver on the upstream switch.
+                                    media: Physical medium used for the link, such as SM, OM4, or Cat6.
+                                    cable_path: Identifier of the physical route between the two interfaces.
+
+                                """
+
+                    class UplinkInterfacesMetadata(AvdIndexedList[str, UplinkInterfacesMetadataItem]):
+                        """Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem` items. Primary key is `name` (`str`)."""
+
+                        _primary_key: ClassVar[str] = "name"
+
+                    UplinkInterfacesMetadata._item_type = UplinkInterfacesMetadataItem
 
                     class UplinkSwitchInterfaces(AvdList[str]):
                         """Subclass of AvdList with `str` items."""
@@ -123986,6 +125404,8 @@ class EosDesigns(EosDesignsRootModel):
                         "uplink_ipv4_pool": {"type": str},
                         "uplink_ipv6_pool": {"type": str},
                         "uplink_interfaces": {"type": UplinkInterfaces},
+                        "uplink_metadata": {"type": UplinkMetadata},
+                        "uplink_interfaces_metadata": {"type": UplinkInterfacesMetadata},
                         "uplink_switch_interfaces": {"type": UplinkSwitchInterfaces},
                         "uplink_switches": {"type": UplinkSwitches},
                         "uplink_interface_speed": {"type": str},
@@ -124300,6 +125720,32 @@ class EosDesigns(EosDesignsRootModel):
 
 
                     Subclass of AvdList with `str` items.
+                    """
+                    uplink_metadata: UplinkMetadata
+                    """
+                    Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                    The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                    on the upstream switch.
+                    Unset fields are inherited from node groups, node type defaults, or device
+                    profiles.
+                    Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                    Subclass of
+                    AvdModel.
+                    """
+                    uplink_interfaces_metadata: UplinkInterfacesMetadata
+                    """
+                    Physical link metadata overrides matched by the downstream interface name.
+                    Unset fields are
+                    inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                    then from `uplink_metadata`.
+                    Interface names refer to the resolved uplink interfaces, including
+                    interfaces selected from platform defaults or CloudVision topology.
+                    Entries for interfaces that are
+                    not resolved uplinks are ignored.
+
+                    Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                    items. Primary key is `name` (`str`).
                     """
                     uplink_switch_interfaces: UplinkSwitchInterfaces
                     """
@@ -125188,6 +126634,8 @@ class EosDesigns(EosDesignsRootModel):
                             uplink_ipv4_pool: str | UndefinedType | None = Undefined,
                             uplink_ipv6_pool: str | UndefinedType | None = Undefined,
                             uplink_interfaces: UplinkInterfaces | UndefinedType = Undefined,
+                            uplink_metadata: UplinkMetadata | UndefinedType = Undefined,
+                            uplink_interfaces_metadata: UplinkInterfacesMetadata | UndefinedType = Undefined,
                             uplink_switch_interfaces: UplinkSwitchInterfaces | UndefinedType = Undefined,
                             uplink_switches: UplinkSwitches | UndefinedType = Undefined,
                             uplink_interface_speed: UplinkInterfaceSpeed | UndefinedType | None = Undefined,
@@ -125461,6 +126909,28 @@ class EosDesigns(EosDesignsRootModel):
 
 
                                    Subclass of AvdList with `str` items.
+                                uplink_metadata:
+                                   Shared physical link metadata applied to all resolved uplink interfaces on the downstream switch.
+                                   The metadata is applied to both ends of each link, with `transceiver` and `peer_transceiver` swapped
+                                   on the upstream switch.
+                                   Unset fields are inherited from node groups, node type defaults, or device
+                                   profiles.
+                                   Per-interface settings in `uplink_interfaces_metadata` take precedence.
+
+                                   Subclass of
+                                   AvdModel.
+                                uplink_interfaces_metadata:
+                                   Physical link metadata overrides matched by the downstream interface name.
+                                   Unset fields are
+                                   inherited from the matching interface entry in node groups, node type defaults, or device profiles,
+                                   then from `uplink_metadata`.
+                                   Interface names refer to the resolved uplink interfaces, including
+                                   interfaces selected from platform defaults or CloudVision topology.
+                                   Entries for interfaces that are
+                                   not resolved uplinks are ignored.
+
+                                   Subclass of AvdIndexedList with `UplinkInterfacesMetadataItem`
+                                   items. Primary key is `name` (`str`).
                                 uplink_switch_interfaces:
                                    Interfaces located on uplink switches.
 
